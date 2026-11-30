@@ -20,6 +20,7 @@ if (filterButtons.length > 0 && projectCards.length > 0) {
     });
   });
 }
+
 const contactForm = document.querySelector('#contact-form');
 const nameInput = document.querySelector('#sender-name');
 const emailInput = document.querySelector('#sender-email');
@@ -42,17 +43,12 @@ if (contactForm && nameInput && emailInput && messageTextarea) {
   const messageError = document.querySelector('#message-error');
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  // Clear errors immediately as the user corrects each field
   nameInput.addEventListener('input', () => {
-    if (nameInput.value.trim() !== '') {
-      clearFieldError(nameInput, nameError);
-    }
+    if (nameInput.value.trim() !== '') clearFieldError(nameInput, nameError);
   });
 
   emailInput.addEventListener('input', () => {
-    if (emailPattern.test(emailInput.value.trim())) {
-      clearFieldError(emailInput, emailError);
-    }
+    if (emailPattern.test(emailInput.value.trim())) clearFieldError(emailInput, emailError);
   });
 
   messageTextarea.addEventListener('input', () => {
@@ -71,9 +67,7 @@ if (contactForm && nameInput && emailInput && messageTextarea) {
       }
     }
 
-    if (messageTextarea.value.trim() !== '') {
-      clearFieldError(messageTextarea, messageError);
-    }
+    if (messageTextarea.value.trim() !== '') clearFieldError(messageTextarea, messageError);
   });
 
   contactForm.addEventListener('submit', (event) => {
@@ -101,6 +95,7 @@ if (contactForm && nameInput && emailInput && messageTextarea) {
     }
   });
 }
+
 const weatherStatus = document.querySelector('#weather-status');
 const refreshWeatherBtn = document.querySelector('#refresh-weather-btn');
 
@@ -113,9 +108,7 @@ async function fetchDubuqueWeather() {
       'https://api.open-meteo.com/v1/forecast?latitude=42.5006&longitude=-90.6646&current_weather=true&temperature_unit=fahrenheit&windspeed_unit=mph'
     );
 
-    if (!response.ok) {
-      throw new Error(`Weather request failed (${response.status})`);
-    }
+    if (!response.ok) throw new Error(`Weather request failed (${response.status})`);
 
     const data = await response.json();
     const temp = Math.round(data.current_weather.temperature);
@@ -127,13 +120,9 @@ async function fetchDubuqueWeather() {
   }
 }
 
-if (weatherStatus) {
-  fetchDubuqueWeather();
-}
+if (weatherStatus) fetchDubuqueWeather();
+if (refreshWeatherBtn) refreshWeatherBtn.addEventListener('click', fetchDubuqueWeather);
 
-if (refreshWeatherBtn) {
-  refreshWeatherBtn.addEventListener('click', fetchDubuqueWeather);
-}
 const factButton = document.querySelector('#fact-btn');
 const factDisplay = document.querySelector('#fact-display');
 const outdoorFacts = [
@@ -149,6 +138,23 @@ if (factButton && factDisplay) {
     currentFactIndex = (currentFactIndex + 1) % outdoorFacts.length;
   });
 }
+
+const hobbyInput = document.querySelector('#new-hobby-input');
+const addHobbyButton = document.querySelector('#add-hobby-btn');
+const hobbyList = document.querySelector('#hobby-list');
+
+function attachRemoveButton(listItem) {
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.textContent = '×';
+  removeBtn.className = 'remove-hobby-btn';
+  removeBtn.setAttribute('aria-label', `Remove ${listItem.firstChild.textContent.trim()}`);
+  removeBtn.addEventListener('click', () => listItem.remove());
+  listItem.appendChild(removeBtn);
+}
+
+if (hobbyList) Array.from(hobbyList.children).forEach(attachRemoveButton);
+
 if (addHobbyButton && hobbyInput && hobbyList) {
   function addNewHobby() {
     const hobbyText = hobbyInput.value.trim();
@@ -170,38 +176,5 @@ if (addHobbyButton && hobbyInput && hobbyList) {
       event.preventDefault();
       addNewHobby();
     }
-  });
-}
-
-const hobbyInput = document.querySelector('#new-hobby-input');
-const addHobbyButton = document.querySelector('#add-hobby-btn');
-const hobbyList = document.querySelector('#hobby-list');
-
-function attachRemoveButton(listItem) {
-  const removeBtn = document.createElement('button');
-  removeBtn.type = 'button';
-  removeBtn.textContent = '×';
-  removeBtn.className = 'remove-hobby-btn';
-  removeBtn.setAttribute('aria-label', `Remove ${listItem.firstChild.textContent.trim()}`);
-  removeBtn.addEventListener('click', () => listItem.remove());
-  listItem.appendChild(removeBtn);
-}
-
-if (hobbyList) {
-  Array.from(hobbyList.children).forEach(attachRemoveButton);
-}
-
-if (addHobbyButton && hobbyInput && hobbyList) {
-  addHobbyButton.addEventListener('click', () => {
-    const hobbyText = hobbyInput.value.trim();
-    if (hobbyText === '') return;
-
-    const newItem = document.createElement('li');
-    newItem.textContent = hobbyText;
-    attachRemoveButton(newItem);
-
-    hobbyList.appendChild(newItem);
-    hobbyInput.value = '';
-    hobbyInput.focus();
   });
 }
