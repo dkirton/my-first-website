@@ -147,7 +147,6 @@ img {
     grid-template-columns: 2fr 1fr;
     gap: 40px;
   }
-/* Accessible Contact Form */
 .contact-form fieldset {
   border: 1px solid #D0E4E2;
   border-radius: 8px;
@@ -210,4 +209,54 @@ img {
 }
 .submit-btn:hover {
   background-color: #120495;
+}
+.hobby-controls {
+  margin-top: 16px;
+}
+
+.hobby-controls label {
+  display: block;
+  font-weight: 600;
+  color: #002056;
+  margin-bottom: 6px;
+}
+
+.hobby-input-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hobby-input-row input {
+  flex: 1;
+  min-width: 150px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 1rem;
+  color: #120495;
+  background-color: #ffffff;
+  border: 2px solid #002056;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.remove-hobby-btn {
+  background: transparent;
+  color: #002056;
+  border: none;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-left: 6px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.remove-hobby-btn:hover {
+  color: #B00020;
+}
+
+.char-counter {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #002056;
+  margin-top: 4px;
 }
