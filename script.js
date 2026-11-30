@@ -149,6 +149,29 @@ if (factButton && factDisplay) {
     currentFactIndex = (currentFactIndex + 1) % outdoorFacts.length;
   });
 }
+if (addHobbyButton && hobbyInput && hobbyList) {
+  function addNewHobby() {
+    const hobbyText = hobbyInput.value.trim();
+    if (hobbyText === '') return;
+
+    const newItem = document.createElement('li');
+    newItem.textContent = hobbyText;
+    attachRemoveButton(newItem);
+
+    hobbyList.appendChild(newItem);
+    hobbyInput.value = '';
+    hobbyInput.focus();
+  }
+
+  addHobbyButton.addEventListener('click', addNewHobby);
+
+  hobbyInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      addNewHobby();
+    }
+  });
+}
 
 const hobbyInput = document.querySelector('#new-hobby-input');
 const addHobbyButton = document.querySelector('#add-hobby-btn');
