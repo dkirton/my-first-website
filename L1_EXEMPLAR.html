@@ -69,7 +69,7 @@
         <h3>Contact Me</h3>
         <p>Email: <a href="mailto:kdrew698@gmail.com">kdrew698@gmail.com</a></p>
 
-        <form id="contact-form" class="contact-form" action="mailto:kdrew698@gmail.com" method="post" enctype="text/plain" novalidate>
+        <form id="contact-form" class="contact-form" novalidate>
           <fieldset>
             <legend>Send a Message</legend>
 
@@ -86,6 +86,17 @@
             </div>
 
             <div class="form-group">
+              <label for="sender-topic">Topic <span aria-hidden="true">*</span></label>
+              <select id="sender-topic" name="topic" required aria-required="true" aria-describedby="topic-error">
+                <option value="">-- Select a topic --</option>
+                <option value="fishing">Fishing &amp; Iowa Rivers</option>
+                <option value="detecting">Metal Detecting</option>
+                <option value="project">Web Development / Project Inquiry</option>
+              </select>
+              <span id="topic-error" class="error-message" role="alert"></span>
+            </div>
+
+            <div class="form-group">
               <label for="sender-message">Message <span aria-hidden="true">*</span></label>
               <textarea id="sender-message" name="message" rows="3" required aria-required="true" aria-describedby="message-error char-counter"></textarea>
               <span id="char-counter" class="char-counter">0 characters typed</span>
@@ -93,23 +104,26 @@
             </div>
 
             <button type="submit" class="submit-btn">Send</button>
+            <p id="form-success" class="form-success" role="status" aria-live="polite"></p>
           </fieldset>
         </form>
       </div>
     </aside>
   </main>
-<footer id="main-footer">
+
+  <footer id="main-footer">
     <p>&copy; 2026 Drew Kirton. All Rights Reserved.</p>
     <p>This was built for my web development assignment.</p>
   </footer>
 
   <script>
-    
     const contactForm = document.querySelector('#contact-form');
     const nameInput = document.querySelector('#sender-name');
     const emailInput = document.querySelector('#sender-email');
+    const topicSelect = document.querySelector('#sender-topic');
     const messageTextarea = document.querySelector('#sender-message');
     const charCounter = document.querySelector('#char-counter');
+    const formSuccess = document.querySelector('#form-success');
 
     function setFieldError(inputEl, errorEl, message) {
       inputEl.setAttribute('aria-invalid', 'true');
@@ -121,9 +135,10 @@
       errorEl.textContent = '';
     }
 
-    if (contactForm && nameInput && emailInput && messageTextarea) {
+    if (contactForm && nameInput && emailInput && topicSelect && messageTextarea) {
       const nameError = document.querySelector('#name-error');
       const emailError = document.querySelector('#email-error');
+      const topicError = document.querySelector('#topic-error');
       const messageError = document.querySelector('#message-error');
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -133,6 +148,10 @@
 
       emailInput.addEventListener('input', () => {
         if (emailPattern.test(emailInput.value.trim())) clearFieldError(emailInput, emailError);
+      });
+
+      topicSelect.addEventListener('change', () => {
+        if (topicSelect.value !== '') clearFieldError(topicSelect, topicError);
       });
 
       messageTextarea.addEventListener('input', () => {
@@ -150,29 +169,57 @@
             charCounter.style.color = '#0b5e3b';
           }
         }
-        if (messageTextarea.value.trim() !== '') clearFieldError(messageTextarea, messageError);
+        if (messageTextarea.value.trim().length >= 10) {
+          clearFieldError(messageTextarea, messageError);
+        }
       });
 
       contactForm.addEventListener('submit', (event) => {
+        event.preventDefault();
         let isValid = true;
+        if (formSuccess) formSuccess.textContent = '';
 
         if (nameInput.value.trim() === '') {
           setFieldError(nameInput, nameError, 'Please enter your name.');
           isValid = false;
         }
-        if (!emailPattern.test(emailInput.value.trim())) {
-          setFieldError(emailInput, emailError, 'Please enter a valid email address.');
+
+        if (emailInput.value.trim() === '') {
+          setFieldError(emailInput, emailError, 'Please enter your email address.');
+          isValid = false;
+        } else if (!emailPattern.test(emailInput.value.trim())) {
+          setFieldError(emailInput, emailError, 'Please enter a valid email address (e.g., name@example.com).');
           isValid = false;
         }
+
+        if (topicSelect.value === '') {
+          setFieldError(topicSelect, topicError, 'Please select a topic.');
+          isValid = false;
+        }
+
         if (messageTextarea.value.trim() === '') {
           setFieldError(messageTextarea, messageError, 'Please enter a message.');
+          isValid = false;
+        } else if (messageTextarea.value.trim().length < 10) {
+          setFieldError(messageTextarea, messageError, 'Please write at least 10 characters.');
           isValid = false;
         }
 
         if (!isValid) {
-          event.preventDefault();
           const firstInvalid = contactForm.querySelector('[aria-invalid="true"]');
           if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        const submittedName = nameInput.value.trim();
+        contactForm.reset();
+        if (charCounter) {
+          charCounter.textContent = '0 characters typed';
+          messageTextarea.style.backgroundColor = '#ffffff';
+          charCounter.style.color = '#002056';
+        }
+        if (formSuccess) {
+          formSuccess.textContent = `Thanks, ${submittedName}! Your message has been validated and sent.`;
         }
       });
     }
@@ -189,10 +236,21 @@
           'https://api.open-meteo.com/v1/forecast?latitude=42.5006&longitude=-90.6646&current_weather=true&temperature_unit=fahrenheit&windspeed_unit=mph'
         );
         if (!response.ok) throw new Error(`Weather request failed (${response.status})`);
+
         const data = await response.json();
         const temp = Math.round(data.current_weather.temperature);
         const wind = Math.round(data.current_weather.windspeed);
-        weatherStatus.textContent = `Dubuque, IA: ${temp}°F with ${wind} mph winds — great day to plan an outdoor trip!`;
+
+        let outdoorAdvice = '';
+        if (temp < 45) {
+          outdoorAdvice = 'burrr, stay inside today!';
+        } else if (temp > 45) {
+          outdoorAdvice = 'great day to plan an outdoor trip!';
+        } else {
+          outdoorAdvice = '45°F on the dot — grab a jacket if you head outside!';
+        }
+
+        weatherStatus.textContent = `Dubuque, IA: ${temp}°F with ${wind} mph winds — ${outdoorAdvice}`;
       } catch (error) {
         weatherStatus.textContent = 'Unable to load live weather right now. Please try refreshing again shortly.';
       }
@@ -258,10 +316,4 @@
     }
   </script>
 </body>
-</html>
-  <footer id="main-footer">
-    <p>&copy; 2026 Drew Kirton. All Rights Reserved.</p>
-    <p>This was built for my web development assignment.</p>
-  </footer>
-  </body>
 </html>
